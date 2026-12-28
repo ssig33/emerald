@@ -11,7 +11,7 @@ export function responsesUrl(baseUrl = DEFAULT_BASE_URL): string {
 
 /** Model IDs of the GPT-6 capability tiers exposed by the Responses API. */
 export const MODEL_IDS = [
-  "gpt-6.2-astra",
+  "gpt-6.3-astra",
   "gpt-6.2-sol",
   "gpt-6.1-terra",
   "gpt-6-luna",
@@ -39,7 +39,7 @@ export const REASONING_EFFORTS: ReasoningEffort[] = [
 
 export const MODELS: ModelOption[] = [
   {
-    id: "gpt-6.2-astra",
+    id: "gpt-6.3-astra",
     label: "Astra",
     reasoningEfforts: ["low", "medium", "high", "xhigh", "max"],
   },
@@ -63,7 +63,8 @@ export function isModelId(value: unknown): value is ModelId {
 
 /** Earlier model IDs of each tier, so saved settings keep their tier. */
 const PREVIOUS_MODEL_IDS: Record<string, ModelId> = {
-  "gpt-6-astra": "gpt-6.2-astra",
+  "gpt-6-astra": "gpt-6.3-astra",
+  "gpt-6.2-astra": "gpt-6.3-astra",
   "gpt-6.1-sol": "gpt-6.2-sol",
 };
 
