@@ -92,14 +92,14 @@ describe("useSettings", () => {
       await result.current.updateReasoningEffort("none");
     });
     await act(async () => {
-      await result.current.updateModel("gpt-6.2-astra");
+      await result.current.updateModel("gpt-6.3-astra");
     });
 
-    expect(result.current.settings.model).toBe("gpt-6.2-astra");
+    expect(result.current.settings.model).toBe("gpt-6.3-astra");
     expect(result.current.settings.reasoningEffort).toBe("low");
     expect(chromeMock.storage.local.set).toHaveBeenLastCalledWith({
       settings: expect.objectContaining({
-        model: "gpt-6.2-astra",
+        model: "gpt-6.3-astra",
         reasoningEffort: "low",
       }),
     });
@@ -110,17 +110,17 @@ describe("useSettings", () => {
     await waitLoaded(result);
 
     await act(async () => {
-      await result.current.updateModel("gpt-6.2-astra");
+      await result.current.updateModel("gpt-6.3-astra");
     });
     await act(async () => {
       await result.current.updateReasoningEffort("high");
     });
 
-    expect(result.current.settings.model).toBe("gpt-6.2-astra");
+    expect(result.current.settings.model).toBe("gpt-6.3-astra");
     expect(result.current.settings.reasoningEffort).toBe("high");
     expect(chromeMock.storage.local.set).toHaveBeenLastCalledWith({
       settings: expect.objectContaining({
-        model: "gpt-6.2-astra",
+        model: "gpt-6.3-astra",
         reasoningEffort: "high",
       }),
     });
@@ -286,18 +286,18 @@ describe("useSettings", () => {
 
     await act(async () => {
       await Promise.all([
-        result.current.updateModel("gpt-6.2-astra"),
+        result.current.updateModel("gpt-6.3-astra"),
         result.current.updateModelSelectorOpen(true),
       ]);
     });
 
     expect(chromeMock.storage.local.set).toHaveBeenLastCalledWith({
       settings: expect.objectContaining({
-        model: "gpt-6.2-astra",
+        model: "gpt-6.3-astra",
         modelSelectorOpen: true,
       }),
     });
-    expect(result.current.settings.model).toBe("gpt-6.2-astra");
+    expect(result.current.settings.model).toBe("gpt-6.3-astra");
     expect(result.current.settings.modelSelectorOpen).toBe(true);
   });
 
@@ -332,12 +332,12 @@ describe("useSettings", () => {
       await first.result.current.updateReasoningEffort("none");
     });
     await act(async () => {
-      await second.result.current.updateModel("gpt-6.2-astra");
+      await second.result.current.updateModel("gpt-6.3-astra");
     });
 
     expect(chromeMock.storage.local.set).toHaveBeenLastCalledWith({
       settings: expect.objectContaining({
-        model: "gpt-6.2-astra",
+        model: "gpt-6.3-astra",
         reasoningEffort: "low",
       }),
     });

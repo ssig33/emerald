@@ -5,7 +5,7 @@ compatible with it. Supports Chrome and Firefox.
 
 ## Features
 
-- Chat with GPT-6.2 Astra (`gpt-6.2-astra`), GPT-6.2 Sol (`gpt-6.2-sol`), GPT-6.1 Terra (`gpt-6.1-terra`) or GPT-6 Luna (`gpt-6-luna`), switchable from the chat UI
+- Chat with GPT-6.3 Astra (`gpt-6.3-astra`), GPT-6.2 Sol (`gpt-6.2-sol`), GPT-6.1 Terra (`gpt-6.1-terra`) or GPT-6 Luna (`gpt-6-luna`), switchable from the chat UI
 - Reasoning effort selectable from the chat UI (`low`, `medium`, `high`, `xhigh`, `max`; Terra and Luna also accept `none`)
 - Web search through OpenAI's built-in `web_search` tool
 - Browser agent: the assistant reads the DOM of the active tab, takes screenshots

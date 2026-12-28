@@ -15,7 +15,7 @@ live in `src/lib/openai/constants.ts`:
 | ----------------- | ------------------------------------------------------------- |
 | Default base URL  | `https://api.openai.com/v1`                                   |
 | Endpoint          | `<base URL>/responses`                                        |
-| Models            | `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna` |
+| Models            | `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna` |
 | Default model     | `gpt-6-luna`                                                  |
 | Reasoning efforts | `none`, `low`, `medium`, `high`, `xhigh`, `max`               |
 | Default effort    | `max`                                                         |
