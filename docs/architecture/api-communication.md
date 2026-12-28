@@ -133,7 +133,8 @@ application events.
 - `response.output_item.done` with a `web_search_call` item: Reported as tool activity
 - `toolcall` with `status: "completed"`: A tool the server ran on its own, reported as tool activity
 - Any event carrying `response.id` (`response.created`, `response.completed`, …): Records the response ID handed to `onComplete`
-- `error`, `response.failed`, `response.incomplete`: Turned into a `StreamError`
+- `error`, `response.failed`, `response.incomplete`: Turned into a `StreamError`;
+  for `response.incomplete` the message gives `incomplete_details.reason`
 
 **Processing Flow**:
 

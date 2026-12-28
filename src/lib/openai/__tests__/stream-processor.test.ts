@@ -201,6 +201,57 @@ describe("StreamProcessor", () => {
       );
     });
 
+    it.each([
+      [
+        "the output token limit",
+        { error: null, incomplete_details: { reason: "max_output_tokens" } },
+        /output token limit/,
+      ],
+      [
+        "the content filter",
+        { error: null, incomplete_details: { reason: "content_filter" } },
+        /content filter/,
+      ],
+      [
+        "a reason it does not know",
+        { error: null, incomplete_details: { reason: "some_new_reason" } },
+        /some_new_reason/,
+      ],
+      [
+        "an error message without a reason",
+        { error: { message: "Server gave up" }, incomplete_details: null },
+        /Server gave up/,
+      ],
+      ["no reason at all", {}, /cut off/],
+    ])(
+      "should report an incomplete response with %s",
+      async (_, details, message) => {
+        const event = {
+          type: "response.incomplete",
+          response: { id: "resp_1", status: "incomplete", ...details },
+        };
+        const response = createMockResponse([
+          textDelta("Partial"),
+          `data: ${JSON.stringify(event)}\n`,
+        ]);
+        const onContent = vi.fn();
+        const onComplete = vi.fn();
+        const onError = vi.fn();
+
+        await expect(
+          streamProcessor.processStream(response, {
+            onContent,
+            onComplete,
+            onError,
+          }),
+        ).rejects.toThrow(message);
+
+        expect(onContent).toHaveBeenCalledWith("Partial");
+        expect(onError).toHaveBeenCalledTimes(1);
+        expect(onComplete).not.toHaveBeenCalled();
+      },
+    );
+
     it("should handle invalid JSON", async () => {
       const response = createMockResponse(["data: {invalid json}\n"]);
 
@@ -266,6 +317,51 @@ describe("StreamProcessor", () => {
 
       expect(onContent).toHaveBeenCalledWith("Hello");
       expect(onComplete).toHaveBeenCalled();
+    });
+
+    it("should process a last line without a trailing newline", async () => {
+      const response = createMockResponse([
+        textDelta("Hello"),
+        textDelta(" World").trimEnd(),
+      ]);
+      const onContent = vi.fn();
+      const onComplete = vi.fn();
+
+      await streamProcessor.processStream(response, { onContent, onComplete });
+
+      expect(onContent).toHaveBeenLastCalledWith(" World");
+      expect(onComplete).toHaveBeenCalledTimes(1);
+    });
+
+    it("should report an error event without a trailing newline", async () => {
+      const response = createMockResponse([
+        'data: {"type":"error","message":"API Error occurred"}',
+      ]);
+      const onComplete = vi.fn();
+      const onError = vi.fn();
+
+      await expect(
+        streamProcessor.processStream(response, { onComplete, onError }),
+      ).rejects.toThrow("API Error occurred");
+
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(onComplete).not.toHaveBeenCalled();
+    });
+
+    it("should report a stream cut off in the middle of an event", async () => {
+      const response = createMockResponse([
+        textDelta("Hello"),
+        'data: {"type":"response.output_text.delta","del',
+      ]);
+      const onComplete = vi.fn();
+      const onError = vi.fn();
+
+      await expect(
+        streamProcessor.processStream(response, { onComplete, onError }),
+      ).rejects.toThrow(StreamError);
+
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(onComplete).not.toHaveBeenCalled();
     });
 
     it("should ignore unrelated events and non-JSON data lines", async () => {

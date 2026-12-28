@@ -54,6 +54,10 @@ export class StreamProcessor {
         this.buffer += decoder.decode(value, { stream: true });
         this.processBuffer(callbacks);
       }
+
+      // The last line may come without a trailing newline.
+      this.buffer += decoder.decode() + "\n";
+      this.processBuffer(callbacks);
     } catch (error) {
       if (error instanceof StreamError) {
         throw error;
@@ -139,12 +143,30 @@ export class StreamProcessor {
       case "error":
         throw new StreamError(event.message || "OpenAI API Error");
       case "response.failed":
-      case "response.incomplete":
         throw new StreamError(
           event.response?.error?.message || "OpenAI API Error",
         );
+      case "response.incomplete":
+        throw new StreamError(this.incompleteMessage(event));
       default:
         return;
+    }
+  }
+
+  private incompleteMessage(event: ResponseStreamEvent): string {
+    const reason = event.response?.incomplete_details?.reason;
+    switch (reason) {
+      case "max_output_tokens":
+        return "The answer was cut off: it reached the output token limit.";
+      case "content_filter":
+        return "The answer was cut off by the content filter.";
+      default:
+        return (
+          event.response?.error?.message ||
+          (reason
+            ? `The answer was cut off: ${reason}`
+            : "The answer was cut off before it was complete.")
+        );
     }
   }
 

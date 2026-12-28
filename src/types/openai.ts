@@ -101,6 +101,10 @@ export interface ResponseStreamEvent {
       message?: string;
       code?: string;
     };
+    /** Why a `response.incomplete` event ended the response early. */
+    incomplete_details?: {
+      reason?: string;
+    } | null;
   };
 }
 
