@@ -55,7 +55,6 @@ export const useConversationExport = () => {
           apiKey: apiKey.apiKey,
           baseUrl: apiKey.baseUrl,
           model: settings.model,
-          reasoningEffort: settings.reasoningEffort,
         },
         messages,
       );

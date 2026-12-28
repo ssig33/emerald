@@ -57,17 +57,16 @@ describe("generateConversationTitle", () => {
       (fetchMock.mock.calls[0][1] as RequestInit).body as string,
     );
     expect(body.model).toBe("gpt-6-luna");
-    expect(body.reasoning).toEqual({ effort: "max" });
     expect(body.stream).toBe(false);
   });
 
-  it("uses the configured model and reasoning effort", async () => {
+  it("uses the configured model with an effort that model accepts", async () => {
     const fetchMock = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(mockResponse("A title"));
 
     await generateConversationTitle(
-      { apiKey: "sk-test", model: "gpt-6.2-sol", reasoningEffort: "low" },
+      { apiKey: "sk-test", model: "gpt-6.2-sol" },
       [makeMessage("user", "hello")],
     );
 

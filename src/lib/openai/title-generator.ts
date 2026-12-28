@@ -1,9 +1,8 @@
 import { Message } from "../../types";
-import { ReasoningEffort } from "../../types/openai";
 import {
   DEFAULT_MODEL,
-  DEFAULT_REASONING_EFFORT,
   ModelId,
+  reasoningEffortsFor,
   responsesUrl,
 } from "./constants";
 
@@ -11,7 +10,6 @@ export interface TitleGeneratorConfig {
   apiKey: string;
   baseUrl?: string;
   model?: ModelId;
-  reasoningEffort?: ReasoningEffort;
 }
 
 const MAX_CHARS_PER_MESSAGE = 600;
@@ -65,6 +63,8 @@ export async function generateConversationTitle(
   const transcript = buildTranscript(messages);
   if (!transcript) return null;
 
+  const model = config.model ?? DEFAULT_MODEL;
+
   try {
     const response = await fetch(responsesUrl(config.baseUrl), {
       method: "POST",
@@ -73,10 +73,9 @@ export async function generateConversationTitle(
         Authorization: `Bearer ${config.apiKey}`,
       },
       body: JSON.stringify({
-        model: config.model ?? DEFAULT_MODEL,
-        reasoning: {
-          effort: config.reasoningEffort ?? DEFAULT_REASONING_EFFORT,
-        },
+        model,
+        // The upload waits for the title, and a title needs no deep reasoning.
+        reasoning: { effort: reasoningEffortsFor(model)[0] },
         stream: false,
         input: [
           {
